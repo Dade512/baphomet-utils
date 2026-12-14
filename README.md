@@ -3,21 +3,19 @@
 Campaign utilities and Gaslamp Gothic theme for **Echoes of Baphomet's Fall** — a PF1.5 homebrew Adventure Path.
 
 **Foundry Version:** V13  
-**Current Version:** 2.49.1 — *Whose Hand Writes*
+**Current Version:** 2.50.0 — *Hold the Line*
 
 <!-- VERSION BLURB — rewrite at every promotion, together with **Current Version:** above.
      Two or three sentences, table-facing: what changed for someone using the module,
      not what changed in the code. Details belong in the changelog. -->
 
-**Whose hand writes.** The GM's record is the one that counts, and the module now notices when someone else writes it. A
-player who edits their own creature's action pips, off-hand budget or task progress by hand sees it put back within a
-second, and the GM gets a quiet whisper saying who and what. Continue on a long task is now done by the GM's client — the
-action is spent and the round recorded there, so progress can no longer run ahead of the rounds actually spent. A player who
-spends a pip the instant their turn starts keeps it, and the GM no longer undoes its own fast double-click. The weather posts
-once per day. The GM hears when a player jumps or rewinds the turn, or ends someone else's turn (a player ending their own
-turn is silent). On the sheet, a Dazzled creature that is Blinded shows Dazzled checked and marked "suppressed" — clicking it
-removes Dazzled, as it says. A Fatigued still carried by a buff after the creature becomes Exhausted is named so the GM can
-remove it. **No macro to re-paste.** See the [changelog](#changelog).
+**Hold the line.** When an ally drops below 0 HP in a fight, the party's nerve is tested. Turn on **PC Morale Checks**
+and the GM gets a private window listing who went down, the enemy CR and the DC, and which PCs must check; the GM unticks a
+summon or anyone who could not see it and requests the checks. Each player rolls their own Will save in pf1's own dialog —
+without the DC on their screen, and with no Take 10 or Take 20 — and a natural 1 always fails while a natural 20 always
+passes. One failure leaves the PC **Wavering** (lead the next turn with a defensive or withdrawing action); a second in a row
+sets them **Fleeing** with no countdown, and a public **Rally** card lets an ally on their own turn spend an action to try
+again. A dread boss can force a check from a macro. **No macro to re-paste.** See the [changelog](#changelog).
 
 ---
 
@@ -84,6 +82,7 @@ version-history / SYNC_STAMP notes if you suspect drift.
 - **Weather Engine** — Seeded RNG weather generation with 8 Golarion climate zones, integrated with Simple Calendar Reborn; posts daily weather to chat in Croaker's Ledger style
 - **Weather Config UI** — GM-facing weather panel accessible from Scene Controls; change climate zones, toggle auto-posting, reroll weather — no console commands needed
 - **Perception Class-Skill Toggle** — Optional GM world setting (default off) that makes Perception a class skill for every creature (characters, NPCs and monsters) regardless of class; the standard +3 applies once it has at least 1 rank, and since v2.49.0 the +3 reaches the roll (pf1's own `+3[Class Skill]`), not just the sheet. Derived-only override — never writes actor data
+- **PC Morale Checks** — Optional GM world setting (default off): when an ally falls below 0 HP in combat the GM sees a private window with the DC and who must check, each player rolls Will in pf1's own dialog without seeing the DC, and a failure makes the PC Wavering, then Fleeing with a public Rally card. See [PC morale checks](#pc-morale-checks).
 
 ---
 
@@ -190,7 +189,76 @@ Everything else that is authoritative is the GM's write. Players report their ow
 
 ---
 
+## PC Morale Checks
+
+Turn on **PC Morale Checks** in the module settings (world setting, default off). On a fear-immune PC, tick **Fear** in the
+actor's condition immunities — that is the only thing the module reads for fear immunity.
+
+**The trigger.** An ally (a friendly token) in a started combat who goes from 0 HP or more to below 0 HP — a PC, an NPC ally or
+a summon, from any seat. An ally dropped to exactly 0 triggers nothing; its later drop below 0 does. Falls within a third of a
+second (a fireball) open one window.
+
+**The window (GM only).** It names the fallen, the enemy CR (the highest among standing hostiles; if the stat block has none, type
+it — the last value you typed is the default when the computed one is 0), the DC — 10 + half the CR + 4 for every ally below 0 HP — and the PCs who must
+check. Untick a summon (it stays unticked for the rest of the combat) or a PC who could not see the fall, then press **Request
+checks**; **Dismiss** records nothing. A PC who is already Fleeing, unconscious, down or fear-immune is not asked (a fear-immune
+PC counts as a pass). **The DC stays on the GM's screen** — it is never in a prompt, a chat card or the player's dialog.
+
+**The roll.** Each ticked PC's owner gets a prompt and rolls Will in pf1's own dialog, adding their best morale bonus against
+fear there. There is no Take 10 or Take 20: a morale save is always rolled, and a natural 1 always fails and a natural 20
+always passes. The GM's client reads the save from the chat message itself.
+
+**The result.** A pass resets the streak. A first failure makes the PC **Wavering**: lead the next turn with a defensive or
+withdrawing action (Total Defense, Withdraw, move toward safety); nothing is blocked, the PC and the GM get one reminder at the
+start of that turn, and Wavering ends at the end of it (at the end of the following turn if the failure came during the PC's own
+turn). A second failure in a row makes the PC **Fleeing**, held with no countdown, and posts a public **Rally** card.
+
+**Rally.** On their own turn, any ally who is not Fleeing can press the card's button, spend one action and let the fleeing PC
+roll Will again (once per round per fleeing PC; range and seen-or-heard are the table's). Set your character in User
+Configuration first. The GM sees the rally's DC in a notice; a success ends Fleeing and the streak, a failure leaves it.
+
+**The GM's X.** Removing Wavering or the morale Fleeing from the condition panel counts as the fear being removed: the streak
+resets. Wavering's own expiry and the end of the combat remove what the module applied without that reset.
+
+**A dread boss.** One line forces the same window with its own DC:
+
+```js
+game.baphometMorale.forceCheck({ dc: 18, label: 'Dread aura' });
+```
+
+`forceCheck` is GM-only; it answers `{ ok: false, reason }` when the setting is off, no combat is started or the caller is not
+the active GM. Failures count toward the streak.
+
+---
+
 ## Changelog
+
+### v2.50.0 — Hold the Line
+
+A3, PC morale checks (M1–M5 ruled by Michael 2026-12-13; D1–D12 and the C-calls as the GOAL states them). No canon change: this
+release builds Three Action § 7 (*Morale, Fear & Tactical Retreat*) into the module. **No macro to re-paste.**
+
+- **A new world setting, `pcMoraleChecks` (default off).** With it off nothing is watched and `forceCheck` answers `off`.
+- **An ally falling below 0 HP opens a GM-only window (M1, M3, D1–D4).** The active GM's client keeps an HP cache, batches the
+  falls of one moment (300 ms) and lists the downed allies, the highest standing enemy CR and the DC; the GM unticks a summon or
+  a PC who could not perceive the fall, and an unticked ally stays unticked for the combat. The DC never leaves that window.
+- **The prompt and the roll (M5, D6, D7).** Each ticked PC's owner rolls Will through pf1's own dialog — no DC passed, no Take 10
+  or Take 20 — and the GM's client judges the save from the chat message after checking its author, save, speaker and arrival
+  after the request (a claimed total is never read). A cancelled roll re-opens the prompt.
+- **A natural 1 fails and a natural 20 passes (M4).**
+- **Wavering, Fleeing and the streak (D5, D8).** A new catalog toggle, Wavering, is a reminder only; a first failure applies it
+  and the PC and GM are whispered at the start of the PC's next turn; it ends at the end of that turn. A second failure in a row
+  sets Fleeing 1 held and posts a public Rally card (M2). The record is the Combat flag `morale`, keyed by combatant id.
+- **Rally (D9).** The button on the card spends one action of the ally whose turn it is; the roll is the prompt again; a success
+  removes Fleeing and resets the streak.
+- **`game.baphometMorale`** — `forceCheck`, `state`, `prompts`, `rally`, `dropRequest`, `rollRequest`.
+- **Combat end (D11)** removes Wavering and the morale Fleeing without a chat line and closes the Rally card; a Fleeing the module
+  did not apply is left alone.
+
+Follow-ups: the Token HUD condition panel is GM-only, so the GM's X is the one in-UI "fear removed"; a rewind across a Wavering's
+end does not restore it; the pending requests and the HP cache live on the active GM's page; the rally DC uses the last CR value
+requested; the HP cache goes stale when an item changes max HP; morale Fleeing shares the one Fleeing buff with any other Fleeing;
+turning the setting off mid-combat leaves a held Fleeing until the GM's X.
 
 ### v2.49.1 — Whose Hand Writes
 

@@ -327,3 +327,15 @@
 }
 
 .condition a.checkbox.baph-suppressed { opacity: 0.6; outline: 1px dashed var(--baph-ink-faint, #8a7b6e); outline-offset: 1px; }
+
+/* --- PC morale checks (v2.50.0, Hold the Line): the GM window, the player prompt and the Rally card --- */
+.baph-morale-window .baph-morale-body { display: flex; flex-direction: column; gap: 6px; font-family: var(--baph-font-body); color: var(--baph-ink-primary); }
+.baph-morale-window .baph-morale-group { border: 1px solid var(--baph-leather-mid); padding: 4px 8px; margin: 0; }
+.baph-morale-window .baph-morale-group legend { font-family: var(--baph-font-heading); color: var(--baph-ink-secondary); padding: 0 4px; }
+.baph-morale-window .baph-morale-row { display: flex; align-items: center; gap: 6px; }
+.baph-morale-window input[type="number"] { font-family: var(--baph-font-mono); width: 5em; }
+.baph-morale-window [data-morale="cr-missing"] { color: var(--baph-blood); font-family: var(--baph-font-heading); }
+.baph-morale-window [data-morale="gm-rolls"], .baph-morale-window .baph-morale-source, .baph-morale-window .baph-morale-breakdown { color: var(--baph-ink-secondary); font-family: var(--baph-font-mono); font-size: 0.9em; }
+.baph-morale-window .baph-morale-immune { margin: 4px 0 0; color: var(--baph-ink-faint); }
+.baph-morale-prompt .dialog-content { font-family: var(--baph-font-body); color: var(--baph-ink-primary); }
+.chat-message button[data-baph-morale-rally] { font-family: var(--baph-font-heading); border: 1px solid var(--baph-brass); color: var(--baph-ink-primary); }

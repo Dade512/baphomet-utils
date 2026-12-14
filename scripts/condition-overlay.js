@@ -577,6 +577,18 @@ const CONDITIONS = {
       return [];
     }
   },
+
+  wavering: {
+    name: 'Wavering',
+    icon: 'icons/svg/downgrade.svg',
+    maxTier: 1,
+    type: 'toggle',
+    description: 'A failed morale check: lead your next turn with a defensive or withdrawing action — Total Defense, Withdraw, move toward safety; no opening attack on the threat. A reminder only; nothing is blocked. Ends at the end of your next turn (the following one if you failed during your own turn). A second failure before a pass breaks you: Fleeing.',
+    autoDecrement: false,
+    buildChanges() {
+      return [];
+    }
+  },
 };
 
 /* ----------------------------------------------------------
