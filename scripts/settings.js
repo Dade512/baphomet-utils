@@ -1,6 +1,13 @@
 /* ============================================================
-   BAPHOMET UTILS — SETTINGS v1.16
+   BAPHOMET UTILS — SETTINGS v1.17
    Central module settings registration.
+
+   v1.17 (module v2.50.0 — "Hold the Line", FEAT-10):
+   - pcMoraleChecks registered. World scope, Boolean, default false. Gates every hook in
+     scripts/morale.js (T-10): with it off the module watches nothing and forceCheck answers
+     "off". onChange (turned on) seeds morale.js's HP cache through globalThis._baphMoraleSeed,
+     so a combat already running is watched from the first update. The only reader of the
+     fear-immunity tick is morale.js (Fear in system.traits.ci).
 
    v1.16 (module v2.41.0 — "What the Icon Means", FIX-1):
    - autoConditionTranslate registered. World scope, Boolean, default false.
@@ -201,6 +208,23 @@ Hooks.once('init', () => {
     config: true,
     type: Boolean,
     default: false
+  });
+
+  /* ----------------------------------------------------------
+     PC MORALE CHECKS — v2.50.0 (GOAL_v2.50.0_HOLD_THE_LINE, FEAT-10, A3)
+
+     World scope, Boolean, default OFF. Read by every hook in scripts/morale.js
+     (T-10: off = every hook returns at its first line). onChange seeds the GM's HP
+     cache (C-9) so a combat already running is watched from the first update.
+     ---------------------------------------------------------- */
+  game.settings.register(SETTINGS_MODULE_ID, 'pcMoraleChecks', {
+    name: 'PC Morale Checks',
+    hint: "Will saves when an ally falls below 0 HP in combat (Three Action § 7). Tick 'Fear' in condition immunities on fear-immune PCs — the module reads only that.",
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: (v) => { if (v) globalThis._baphMoraleSeed?.(); }
   });
 
   /* ----------------------------------------------------------
